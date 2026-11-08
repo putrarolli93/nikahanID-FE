@@ -17,6 +17,7 @@ import HeartilyTemplate from './templates/heartily/HeartilyTemplate';
 import EvergreenTemplate from './templates/evergreen/EvergreenTemplate';
 import JavaneseHeritageTemplate from './templates/javanese-heritage/JavaneseHeritageTemplate';
 import AqiqahBlessingTemplate from './templates/aqiqah-blessing/AqiqahBlessingTemplate';
+import KhitanBlessingTemplate from './templates/khitan-blessing/KhitanBlessingTemplate';
 
 
 import TemplateDetailPage from "./pages/TemplateDetailPage"; // For direct access to detail page
@@ -85,6 +86,7 @@ function AppContent() {
         <Route path="/template/evergreen/:slug" element={<EvergreenTemplate />} />
         <Route path="/template/javanese-heritage/:slug" element={<JavaneseHeritageTemplate />} />
         <Route path="/template/aqiqah-blessing/:slug" element={<AqiqahBlessingTemplate />} />
+        <Route path="/template/khitan-blessing/:slug" element={<KhitanBlessingTemplate />} />
         <Route path="/template/:templateSlug" element={<TemplatePreviewPage />} />
         <Route path="/customize/:templateSlug" element={<CustomizePage />} />
         <Route path="/dashboard" element={<DashboardPage />} />

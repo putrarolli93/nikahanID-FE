@@ -297,12 +297,18 @@ export default function CreateWizardPage() {
 
           // Populate step 5
           const isAqiqahDraft = slug?.includes("aqiqah") || inv.template_slug?.includes("aqiqah") || inv.category === "aqiqah";
+          const isKhitanDraft = slug?.includes("khitan") || inv.template_slug?.includes("khitan") || inv.category === "khitan";
           if (inv.quotes && inv.quotes.length > 0) {
             setQuote(inv.quotes[0]);
           } else if (isAqiqahDraft) {
             setQuote({
               content: "“Setiap anak tergadai (tergadaikan) dengan aqiqahnya. Disembelihkan (hewan) untuknya pada hari ketujuh, dicukur rambutnya, dan diberi nama.”",
               source: "(HR. An-Nasa’i & Tirmidzi)"
+            });
+          } else if (isKhitanDraft) {
+            setQuote({
+              content: "“الْفِطْرَةُ خَمْسٌ: الْخِتَانُ وَالاِسْتِحْدَادُ وَقَصُّ الشَّارِبِ وَقَلْمُ الأَظْفَارِ وَنَتْفُ الإِبْطِ” - Fitrah itu ada lima: khitan, mencukur bulu kemaluan, memotong kumis, memotong kuku, dan mencabut bulu ketiak.",
+              source: "(HR. Bukhari no. 5889 & Muslim no. 257)"
             });
           }
 
@@ -452,7 +458,7 @@ export default function CreateWizardPage() {
       sessionStorage.setItem(`draft_akad_${slug}`, JSON.stringify(akad));
 
       const mainSchedule = {
-        event_name: isAqiqah ? "Tasyakuran & Aqiqah" : "Akad Nikah",
+        event_name: isAqiqah ? "Tasyakuran & Aqiqah" : isKhitan ? "Tasyakuran Khitanan" : "Akad Nikah",
         event_address: akad.event_address,
         address: akad.event_address,
         location: akad.event_address,
@@ -500,7 +506,7 @@ export default function CreateWizardPage() {
       }
 
       await refreshData();
-      setActiveStep(isAqiqah ? 4 : (isFree ? 5 : 3));
+      setActiveStep(isAqiqah || isKhitan ? 4 : (isFree ? 5 : 3));
       setMaxUnlockedStep(prev => Math.max(prev, 6));
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
@@ -724,6 +730,14 @@ export default function CreateWizardPage() {
       { num: 5, label: "Amplop & Detail" },
       { num: 6, label: "Aktivasi" }
     ];
+  } else if (isKhitan) {
+    steps = [
+      { num: 1, label: "Data Anak" },
+      { num: 2, label: "Jadwal Acara" },
+      { num: 4, label: "Galeri Foto" },
+      { num: 5, label: "Amplop & Detail" },
+      { num: 6, label: "Aktivasi" }
+    ];
   } else if (isFree) {
     steps = [
       { num: 1, label: "Mempelai" },
@@ -808,38 +822,38 @@ export default function CreateWizardPage() {
             </button>
           </div>
 
-          {/* STEP 1: BRIDE & GROOM / AQIQAH DATA */}
+          {/* STEP 1: BRIDE & GROOM / AQIQAH / KHITAN DATA */}
           {activeStep === 1 && (
             <form onSubmit={handleSaveStep1} className="form-section">
               <h2 className="es-title" style={{ fontSize: "1.5rem", marginBottom: "1rem" }}>
-                {isAqiqah ? "👶 Informasi Buah Hati & Orang Tua" : "Groom (Mempelai Pria)"}
+                {isAqiqah ? "👶 Informasi Buah Hati & Orang Tua" : isKhitan ? "👦 Informasi Anak & Orang Tua" : "Groom (Mempelai Pria)"}
               </h2>
 
               <div className="form-group">
-                <label className="es-label">{isAqiqah ? "Nama Lengkap Bayi" : "Nama Lengkap"}</label>
-                <input type="text" className="es-input" placeholder={isAqiqah ? "cth. Muhammad Rayyan Al-Farisi" : "Nama lengkap pria"} value={groom.full_name} onChange={(e) => setGroom(prev => ({ ...prev, full_name: e.target.value }))} required />
+                <label className="es-label">{isAqiqah ? "Nama Lengkap Bayi" : isKhitan ? "Nama Lengkap Anak" : "Nama Lengkap"}</label>
+                <input type="text" className="es-input" placeholder={isAqiqah ? "cth. Muhammad Rayyan Al-Farisi" : isKhitan ? "cth. Muhammad Haneen Al-Faris" : "Nama lengkap pria"} value={groom.full_name} onChange={(e) => setGroom(prev => ({ ...prev, full_name: e.target.value }))} required />
               </div>
               <div className="form-group">
-                <label className="es-label">{isAqiqah ? "Nama Panggilan Bayi" : "Nama Panggilan"}</label>
-                <input type="text" className="es-input" placeholder={isAqiqah ? "cth. Rayyan" : "Nama panggilan pria"} value={groom.nickname} onChange={(e) => setGroom(prev => ({ ...prev, nickname: e.target.value }))} required />
+                <label className="es-label">{isAqiqah ? "Nama Panggilan Bayi" : isKhitan ? "Nama Panggilan Anak" : "Nama Panggilan"}</label>
+                <input type="text" className="es-input" placeholder={isAqiqah ? "cth. Rayyan" : isKhitan ? "cth. Haneen" : "Nama panggilan pria"} value={groom.nickname} onChange={(e) => setGroom(prev => ({ ...prev, nickname: e.target.value }))} required />
               </div>
               <div className="form-group">
                 <label className="es-label">Nama Ayah</label>
-                <input type="text" className="es-input" placeholder={isAqiqah ? "Nama lengkap ayah" : "Nama ayah pria"} value={groom.father_name} onChange={(e) => setGroom(prev => ({ ...prev, father_name: e.target.value }))} />
+                <input type="text" className="es-input" placeholder={isAqiqah || isKhitan ? "Nama lengkap ayah" : "Nama ayah pria"} value={groom.father_name} onChange={(e) => setGroom(prev => ({ ...prev, father_name: e.target.value }))} />
               </div>
               <div className="form-group">
                 <label className="es-label">Nama Ibu</label>
-                <input type="text" className="es-input" placeholder={isAqiqah ? "Nama lengkap ibu" : "Nama ibu pria"} value={groom.mother_name} onChange={(e) => setGroom(prev => ({ ...prev, mother_name: e.target.value }))} />
+                <input type="text" className="es-input" placeholder={isAqiqah || isKhitan ? "Nama lengkap ibu" : "Nama ibu pria"} value={groom.mother_name} onChange={(e) => setGroom(prev => ({ ...prev, mother_name: e.target.value }))} />
               </div>
-              {!isAqiqah && (
+              {!(isAqiqah || isKhitan) && (
                 <div className="form-group">
                   <label className="es-label">Instagram Username</label>
                   <input type="text" className="es-input" placeholder="Username tanpa @" value={groom.instagram_username} onChange={(e) => setGroom(prev => ({ ...prev, instagram_username: e.target.value }))} />
                 </div>
               )}
               <div className="form-group">
-                <label className="es-label">{isAqiqah ? "Foto Buah Hati (Opsional)" : "Foto Mempelai Pria"}</label>
-                {!isAqiqah && (
+                <label className="es-label">{isAqiqah || isKhitan ? "Foto Buah Hati (Opsional)" : "Foto Mempelai Pria"}</label>
+                {!(isAqiqah || isKhitan) && (
                   <div style={{ display: "flex", gap: "12px", marginBottom: "12px" }}>
                     <button
                       type="button"
@@ -901,7 +915,7 @@ export default function CreateWizardPage() {
                   </div>
                 )}
 
-                {(groomPhotoType === "upload" || isAqiqah) ? (
+                {(groomPhotoType === "upload" || isAqiqah || isKhitan) ? (
                   <input type="file" className="es-input" accept="image/*" onChange={(e) => {
                     const file = e.target.files[0];
                     setGroomFile(file);
@@ -939,23 +953,23 @@ export default function CreateWizardPage() {
                 {groomPreview && (
                   <div style={{ marginTop: "10px", display: "flex", alignItems: "center", gap: "12px" }}>
                     <img src={groomPreview} alt="Preview" style={{ width: "80px", height: "80px", objectFit: "cover", borderRadius: "50%" }} />
-                    <span style={{ fontSize: "12px", color: "var(--text-light)" }}>{isAqiqah ? "Pratinjau Foto Buah Hati" : "Pratinjau Foto Mempelai Pria"}</span>
+                    <span style={{ fontSize: "12px", color: "var(--text-light)" }}>{isAqiqah || isKhitan ? "Pratinjau Foto Buah Hati" : "Pratinjau Foto Mempelai Pria"}</span>
                   </div>
                 )}
               </div>
 
-              {!isAqiqah && (
+              {!(isAqiqah || isKhitan) && (
                 <>
                   <div className="es-divider" />
 
                   <h2 className="es-title" style={{ fontSize: "1.5rem", marginBottom: "1rem" }}>Bride (Mempelai Wanita)</h2>
                   <div className="form-group">
                     <label className="es-label">Nama Lengkap</label>
-                    <input type="text" className="es-input" placeholder="Nama lengkap wanita" value={bride.full_name} onChange={(e) => setBride(prev => ({ ...prev, full_name: e.target.value }))} required={!isAqiqah} />
+                    <input type="text" className="es-input" placeholder="Nama lengkap wanita" value={bride.full_name} onChange={(e) => setBride(prev => ({ ...prev, full_name: e.target.value }))} required={!(isAqiqah || isKhitan)} />
                   </div>
                   <div className="form-group">
                     <label className="es-label">Nama Panggilan</label>
-                    <input type="text" className="es-input" placeholder="Nama panggilan wanita" value={bride.nickname} onChange={(e) => setBride(prev => ({ ...prev, nickname: e.target.value }))} required={!isAqiqah} />
+                    <input type="text" className="es-input" placeholder="Nama panggilan wanita" value={bride.nickname} onChange={(e) => setBride(prev => ({ ...prev, nickname: e.target.value }))} required={!(isAqiqah || isKhitan)} />
                   </div>
                   <div className="form-group">
                     <label className="es-label">Nama Ayah</label>
@@ -1089,19 +1103,19 @@ export default function CreateWizardPage() {
           {activeStep === 2 && (
             <form onSubmit={handleSaveStep2} className="form-section">
               <h2 className="es-title" style={{ fontSize: "1.5rem", marginBottom: "1rem" }}>
-                {isAqiqah ? "👶 Acara Tasyakuran & Aqiqah" : "🕌 Acara Akad Nikah"}
+                {isAqiqah ? "👶 Acara Tasyakuran & Aqiqah" : isKhitan ? "👦 Acara Tasyakuran Khitanan" : "🕌 Acara Akad Nikah"}
               </h2>
               <div className="form-group">
-                <label className="es-label">{isAqiqah ? "Tanggal Acara Aqiqah" : "Tanggal Akad"}</label>
+                <label className="es-label">{isAqiqah ? "Tanggal Acara Aqiqah" : isKhitan ? "Tanggal Acara Khitanan" : "Tanggal Akad"}</label>
                 <input type="date" className="es-input" value={akad.event_date} onChange={(e) => setAddDate(e, setAkad)} required />
               </div>
               <div className="form-group">
-                <label className="es-label">{isAqiqah ? "Jam Acara Aqiqah" : "Jam Akad"}</label>
+                <label className="es-label">{isAqiqah ? "Jam Acara Aqiqah" : isKhitan ? "Jam Acara Khitanan" : "Jam Akad"}</label>
                 <input type="time" className="es-input" value={akad.start_time} onChange={(e) => setAkad(prev => ({ ...prev, start_time: e.target.value }))} required />
               </div>
               <div className="form-group">
-                <label className="es-label">{isAqiqah ? "Alamat & Lokasi Acara Aqiqah" : "Tempat Akad / Alamat"}</label>
-                <textarea className="es-input" placeholder={isAqiqah ? "Alamat lengkap kediaman / lokasi tasyakuran" : "Nama Gedung / Rumah & Alamat lengkap"} value={akad.event_address} onChange={(e) => setAkad(prev => ({ ...prev, event_address: e.target.value }))} required />
+                <label className="es-label">{isAqiqah ? "Alamat & Lokasi Acara Aqiqah" : isKhitan ? "Alamat & Lokasi Acara Khitanan" : "Tempat Akad / Alamat"}</label>
+                <textarea className="es-input" placeholder={isAqiqah ? "Alamat lengkap kediaman / lokasi tasyakuran" : isKhitan ? "Alamat lengkap kediaman / lokasi syukuran khitanan" : "Nama Gedung / Rumah & Alamat lengkap"} value={akad.event_address} onChange={(e) => setAkad(prev => ({ ...prev, event_address: e.target.value }))} required />
               </div>
               <div className="form-group">
                 <label className="es-label">Google Maps Link</label>
@@ -1310,6 +1324,9 @@ export default function CreateWizardPage() {
                         {(isAqiqah ? [
                           { id: 'aq1', content: "“Setiap anak tergadai (tergadaikan) dengan aqiqahnya. Disembelihkan (hewan) untuknya pada hari ketujuh, dicukur rambutnya, dan diberi nama.”", source: "(HR. An-Nasa’i & Tirmidzi)" },
                           { id: 'aq2', content: "“Anak laki-laki diaqiqahi dengan dua ekor domba yang setara, sedangkan anak perempuan diaqiqahi dengan satu ekor domba.”", source: "(HR. Abu Dawud & Tirmidzi)" }
+                        ] : isKhitan ? [
+                          { id: 'kh1', content: "“الْفِطْرَةُ خَمْسٌ: الْخِتَانُ وَالاِسْتِحْدَادُ وَقَصُّ الشَّارِبِ وَقَلْمُ الأَظْفَارِ وَنَتْفُ الإِبْطِ” - Fitrah itu ada lima: khitan, mencukur bulu kemaluan, memotong kumis, memotong kuku, dan mencabut bulu ketiak.", source: "(HR. Bukhari no. 5889 & Muslim no. 257)" },
+                          { id: 'kh2', content: "“Ya Allah, berkahilah putra kami, jadikanlah ia anak yang soleh, sehat wal afiat, dan berbakti kepada kedua orang tua serta agama-Mu.”", source: "(Doa Tasyakuran Khitan)" }
                         ] : defaultCoverQuotesList).map((q, idx) => {
                           const isSelected = quote.content === q.content;
                           return (
@@ -1469,6 +1486,9 @@ export default function CreateWizardPage() {
                         {(isAqiqah ? [
                           { id: 'b1', content: "Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta’ala, insyaaAllah kami akan menyelenggarakan acara Tasyakuran Aqiqah anak kami :" },
                           { id: 'b2', content: "Assalamu’alaikum Warahmatullahi Wabarakatuh.\nDengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada Tasyakuran Aqiqah putra/putri kami." }
+                        ] : isKhitan ? [
+                          { id: 'bk1', content: "Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta’ala, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara Tasyakuran Khitanan putra kami :" },
+                          { id: 'bk2', content: "Assalamu’alaikum Warahmatullahi Wabarakatuh.\nTanpa mengurangi rasa hormat, kami bermaksud menyelenggarakan acara Syukuran Khitanan anak kami." }
                         ] : defaultBlessingsList).map((b, idx) => {
                           const isSelected = blessing.content === b.content;
                           return (

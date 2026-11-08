@@ -18,9 +18,10 @@ export const TEMPLATES = [
   { id: 16, name: "Evergreen", slug: "evergreen", category: "Pernikahan", emoji: "🌿", theme: "t3", pro: false },
   { id: 17, name: "Javanese Heritage", slug: "javanese-heritage", category: "Pernikahan", emoji: "🎭", theme: "t1", pro: true },
   { id: 18, name: "Aqiqah Blessing", slug: "aqiqah-blessing", category: "Aqiqah", emoji: "👶", theme: "t3", pro: false },
+  { id: 19, name: "Khitan Blessing", slug: "khitan-blessing", category: "Khitan", emoji: "👦", theme: "t3", pro: false },
 ];
 
-export const CATEGORIES = ["Semua", "Pernikahan", "Aqiqah", "Ulang Tahun", "Tasyakuran"];
+export const CATEGORIES = ["Semua", "Pernikahan", "Aqiqah", "Khitan"];
 
 export const FEATURES = [
   { icon: "ti-layout-template", title: "100+ Template Dinamis", desc: "Template cantik yang bisa digonta-ganti warna & font sesuai selera." },

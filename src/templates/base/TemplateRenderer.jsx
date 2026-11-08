@@ -12,6 +12,7 @@ const templateComponents = {
   'evergreen': lazy(() => import('../evergreen/EvergreenTemplate')),
   'javanese-heritage': lazy(() => import('../javanese-heritage/JavaneseHeritageTemplate')),
   'aqiqah-blessing': lazy(() => import('../aqiqah-blessing/AqiqahBlessingTemplate')),
+  'khitan-blessing': lazy(() => import('../khitan-blessing/KhitanBlessingTemplate')),
   //   sage: lazy(() => import('../sage/SageTemplate')),
   //   bloom: lazy(() => import('../bloom/BloomTemplate')),
   //   madinah: lazy(() => import('../madinah/MadinahTemplate')),
