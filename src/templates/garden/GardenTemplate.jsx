@@ -27,6 +27,7 @@
 //   }
 
 import { useState, useEffect, useRef } from 'react';
+import { formatInstagramHandle, getInstagramUrl } from '../../utils/instagram';
 import picAmoreSlide1 from '../amore/photos/pic_amore_slide_1.jpg';
 import groomPhoto from '../amore/photos/bride_1.jpg';
 import bridePhoto from '../amore/photos/bride_2.jpg';
@@ -50,12 +51,14 @@ const DEFAULT_DATA = {
     name: 'Aditya Pratama',
     fatherName: 'Bpk. Ahmad Faruq',
     motherName: 'Ibu Dewi Rahayu',
+    instagram: 'aditya.pratama',
   },
   bride: {
     photoUrl: bridePhoto,
     name: 'Salsabila Putri',
     fatherName: 'Bpk. Ir. Budi Santoso',
     motherName: 'Ibu Sri Wahyuni',
+    instagram: 'salsabila.putri',
   },
   akad:    { date: 14, month: 'Juni', year: 2025, time: '08.00 WIB', until: 's/d selesai' },
   resepsi: { date: 14, month: 'Juni', year: 2025, time: '11.00 WIB', until: 's/d 15.00 WIB' },
@@ -213,6 +216,7 @@ function CopyButton({ text, keepSpaces = false }) {
 }
 
 function PersonCard({ data, role }) {
+  const igHandle = formatInstagramHandle(data.instagram || data.instagram_username);
   return (
     <div className="garden__person">
       <div className="garden__person-photo">
@@ -230,6 +234,21 @@ function PersonCard({ data, role }) {
         <span>{data.fatherName}</span><br />
         <span>{data.motherName}</span>
       </div>
+      {igHandle && (
+        <a
+          href={getInstagramUrl(igHandle)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="garden__person-ig"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+          </svg>
+          <span>@{igHandle}</span>
+        </a>
+      )}
     </div>
   );
 }

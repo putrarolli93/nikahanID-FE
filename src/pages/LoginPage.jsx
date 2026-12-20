@@ -52,11 +52,18 @@ export default function LoginPage() {
       const redirectParam = queryParams.get("redirect");
       
       if (redirectParam === "create-draft") {
-        const pendingData = sessionStorage.getItem("pending_wedding_create");
+        const pendingKeys = ["pending_wedding_create", "pending_aqiqah_create", "pending_khitan_create"];
+        const matchedKey = pendingKeys.find((k) => sessionStorage.getItem(k));
+        const pendingData = matchedKey ? sessionStorage.getItem(matchedKey) : null;
         if (pendingData) {
           try {
             const parsed = JSON.parse(pendingData);
             const authToken = localStorage.getItem("token");
+            const inferredCategory = matchedKey === "pending_aqiqah_create"
+              ? "aqiqah"
+              : matchedKey === "pending_khitan_create"
+                ? "khitan"
+                : "wedding";
             
             const response = await fetch(`/api/invitations`, {
               method: "POST",
@@ -66,6 +73,7 @@ export default function LoginPage() {
               },
               body: JSON.stringify({
                 templateSlug: parsed.templateSlug,
+                category: inferredCategory,
                 ...parsed.form
               })
             });
@@ -73,7 +81,7 @@ export default function LoginPage() {
             setLoading(false);
             
             if (response.ok && draftResult.success) {
-              sessionStorage.removeItem("pending_wedding_create");
+              sessionStorage.removeItem(matchedKey);
               navigate(`/create-wizard/${draftResult.data.slug}`);
               return;
             }

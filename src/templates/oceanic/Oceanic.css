@@ -673,6 +673,27 @@
   font-size: 0.82rem;
 }
 
+.oceanic__person-ig {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(223, 195, 157, 0.4);
+  background: rgba(223, 195, 157, 0.12);
+  color: #dfc39d;
+  font-size: 0.76rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.oceanic__person-ig:hover {
+  background: rgba(223, 195, 157, 0.24);
+  transform: translateY(-1px);
+}
+
 @keyframes morphGroom {
   0% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
   50% { border-radius: 50% 50% 45% 55% / 40% 60% 40% 60%; }

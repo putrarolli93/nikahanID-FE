@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { compressImage } from '../../utils/selfieCompressor';
+import { formatInstagramHandle, getInstagramUrl } from '../../utils/instagram';
 import './Heartily.css';
 
 // Flower assets - anthurium PNG with transparent background
@@ -17,8 +18,8 @@ import gallery4 from '../amore/photos/gallery_4.jpg';
 
 const MOCK_DATA = {
   bride_groom: [
-    { type: 'groom', full_name: 'Ahmad Maulana Putra', nickname: 'Ahmad', father_name: 'Budi Santoso', mother_name: 'Sri Wahyuni', photo_url: bride1 },
-    { type: 'bride', full_name: 'Siti Aminah Rahayu', nickname: 'Siti', father_name: 'Joko Purnomo', mother_name: 'Rina Astuti', photo_url: bride2 },
+    { type: 'groom', full_name: 'Ahmad Maulana Putra', nickname: 'Ahmad', father_name: 'Budi Santoso', mother_name: 'Sri Wahyuni', instagram_username: 'ahmad.maulana', photo_url: bride1 },
+    { type: 'bride', full_name: 'Siti Aminah Rahayu', nickname: 'Siti', father_name: 'Joko Purnomo', mother_name: 'Rina Astuti', instagram_username: 'siti.aminah', photo_url: bride2 },
   ],
   schedules: [
     { event_name: 'Akad Nikah', event_date: '2026-12-20', start_time: '08:00', end_time: '10:00', event_address: 'Masjid Agung Al-Azhar, Jl. Sisingamangaraja, Jakarta', google_map_link: 'https://maps.google.com/?q=Monumen+Nasional+Jakarta' },
@@ -607,6 +608,21 @@ export default function HeartilyTemplate({ isPreview = false }) {
                 <div className="heartily-person-parents">
                   Putra dari Bpk. {groom.father_name}<br />& Ibu {groom.mother_name}
                 </div>
+                {formatInstagramHandle(groom.instagram_username) && (
+                  <a
+                    href={getInstagramUrl(groom.instagram_username)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="heartily-person-ig"
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                    </svg>
+                    <span>@{formatInstagramHandle(groom.instagram_username)}</span>
+                  </a>
+                )}
               </div>
               <div className="heartily-couple-and">&</div>
               <div className="heartily-person">
@@ -616,6 +632,21 @@ export default function HeartilyTemplate({ isPreview = false }) {
                 <div className="heartily-person-parents">
                   Putri dari Bpk. {bride.father_name}<br />& Ibu {bride.mother_name}
                 </div>
+                {formatInstagramHandle(bride.instagram_username) && (
+                  <a
+                    href={getInstagramUrl(bride.instagram_username)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="heartily-person-ig"
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                    </svg>
+                    <span>@{formatInstagramHandle(bride.instagram_username)}</span>
+                  </a>
+                )}
               </div>
             </div>
           </section>

@@ -16,6 +16,21 @@ const DEFAULT_BABY_PHOTOS = [
 
 const DEFAULT_MUSIC = 'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3';
 
+const formatTime = (t) => {
+  if (!t || typeof t !== 'string') return '';
+  const trimmed = t.trim();
+  if (!trimmed) return '';
+  const match = trimmed.match(/^(\d{1,2}:\d{2})/);
+  return match ? match[1].padStart(5, '0') : trimmed;
+};
+
+const formatEndTime = (t) => {
+  const formatted = formatTime(t);
+  if (!formatted) return 'Selesai';
+  if (/selesai|wib|wita|wit/i.test(formatted)) return formatted;
+  return `${formatted} WIB`;
+};
+
 export default function AqiqahBlessingTemplate({ data: customData, isPreview = false }) {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
@@ -32,13 +47,49 @@ export default function AqiqahBlessingTemplate({ data: customData, isPreview = f
   const [rsvpName, setRsvpName] = useState('');
   const [rsvpAttend, setRsvpAttend] = useState('1');
   const [rsvpMsg, setRsvpMsg] = useState('');
+  const [copiedIdx, setCopiedIdx] = useState(null);
+
+  const handleCopyAccount = (accountNumber, idx) => {
+    if (!accountNumber) return;
+    const text = String(accountNumber).trim();
+    const markCopied = () => {
+      setCopiedIdx(idx);
+      setTimeout(() => {
+        setCopiedIdx(prev => (prev === idx ? null : prev));
+      }, 2000);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        markCopied();
+      });
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      markCopied();
+    }
+  };
 
   const audioRef = useRef(null);
 
   // Fetch real invitation data by slug from backend API
   useEffect(() => {
     if (customData) return;
-    if (!slug || slug === 'demo') return;
+    if (!slug || slug === 'demo' || slug === 'preview') return;
 
     fetch(`/api/invitations/${slug}`)
       .then(r => r.json())
@@ -93,8 +144,8 @@ export default function AqiqahBlessingTemplate({ data: customData, isPreview = f
             return {
               event_name: eventName,
               event_date: s.event_date ? (s.event_date.includes('-') ? new Date(s.event_date).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : s.event_date) : (cachedAkad?.event_date || 'Minggu, 22 Februari 2026'),
-              start_time: s.start_time || cachedAkad?.start_time || '09:00',
-              end_time: s.end_time || '12:00 WIB',
+              start_time: formatTime(s.start_time || cachedAkad?.start_time) || '09:00',
+              end_time: formatEndTime(s.end_time),
               event_address: addr,
               google_map_link: maps,
             };
@@ -106,8 +157,8 @@ export default function AqiqahBlessingTemplate({ data: customData, isPreview = f
             formattedSchedules = [{
               event_name: 'Tasyakuran & Aqiqah',
               event_date: cachedAkad?.event_date || 'Minggu, 22 Februari 2026',
-              start_time: cachedAkad?.start_time || '09:00',
-              end_time: '12:00 WIB',
+              start_time: formatTime(cachedAkad?.start_time) || '09:00',
+              end_time: formatEndTime(cachedAkad?.end_time),
               event_address: addr,
               google_map_link: maps,
             }];
@@ -124,7 +175,9 @@ export default function AqiqahBlessingTemplate({ data: customData, isPreview = f
             })));
           }
 
-          const galleryPhotos = inv.moments?.length > 0 ? inv.moments : DEFAULT_BABY_PHOTOS.map(url => ({ photo_url: url }));
+          const galleryPhotos = Array.isArray(inv.moments)
+            ? inv.moments.filter(m => m?.photo_url)
+            : [];
 
           // Parsing Gifts & Accounts
           const giftObj = inv.gifts?.[0] || {};
@@ -134,28 +187,34 @@ export default function AqiqahBlessingTemplate({ data: customData, isPreview = f
 
           let bankList = [];
           if (giftObj.bank_accounts && giftObj.bank_accounts.length > 0) {
-            bankList = giftObj.bank_accounts.map(b => ({
-              bank_name: b.bank_name,
-              account_number: b.account_number,
-              account_name: b.account_holder || b.account_name
-            }));
+            bankList = giftObj.bank_accounts
+              .filter(b => b?.bank_name?.trim() && b?.account_number?.trim())
+              .map(b => ({
+                bank_name: b.bank_name,
+                account_number: b.account_number,
+                account_name: b.account_holder || b.account_name
+              }));
           } else if (inv.gifts && inv.gifts.length > 0) {
-            bankList = inv.gifts.filter(g => g.bank_name).map(g => ({
-              bank_name: g.bank_name,
-              account_number: g.account_number,
-              account_name: g.account_holder || g.account_name
-            }));
+            bankList = inv.gifts
+              .filter(g => g?.bank_name?.trim() && g?.account_number?.trim())
+              .map(g => ({
+                bank_name: g.bank_name,
+                account_number: g.account_number,
+                account_name: g.account_holder || g.account_name
+              }));
           }
 
           if (bankList.length === 0 && cachedGift?.bank_accounts?.length > 0) {
-            bankList = cachedGift.bank_accounts.map(b => ({
-              bank_name: b.bank_name,
-              account_number: b.account_number,
-              account_name: b.account_holder || b.account_name
-            }));
+            bankList = cachedGift.bank_accounts
+              .filter(b => b?.bank_name?.trim() && b?.account_number?.trim())
+              .map(b => ({
+                bank_name: b.bank_name,
+                account_number: b.account_number,
+                account_name: b.account_holder || b.account_name
+              }));
           }
 
-          if (bankList.length === 0) {
+          if (bankList.length === 0 && !shippingAddress?.trim() && isPreview) {
             bankList = [
               { bank_name: 'BCA', account_number: '7820491823', account_name: fatherName }
             ];
@@ -238,6 +297,8 @@ export default function AqiqahBlessingTemplate({ data: customData, isPreview = f
     }
   })();
 
+  const isSample = isPreview || !slug || slug === 'demo' || slug === 'preview';
+
   // Template Data merging
   const data = customData || apiData || {
     id: 1,
@@ -255,8 +316,8 @@ export default function AqiqahBlessingTemplate({ data: customData, isPreview = f
       {
         event_name: 'Tasyakuran & Aqiqah',
         event_date: cachedAkadFallback?.event_date || 'Minggu, 22 Februari 2026',
-        start_time: cachedAkadFallback?.start_time || '09:00',
-        end_time: '12:00 WIB',
+        start_time: formatTime(cachedAkadFallback?.start_time) || '09:00',
+        end_time: formatEndTime(cachedAkadFallback?.end_time),
         event_address: cachedAkadFallback?.event_address || 'Kediaman Bpk. Putra, Jakarta',
         google_map_link: cachedAkadFallback?.google_map_link || 'https://maps.google.com/?q=Jakarta',
       }
@@ -271,13 +332,13 @@ export default function AqiqahBlessingTemplate({ data: customData, isPreview = f
     footer_quote: {
       content: 'Kami Yang Berbahagia Keluarga Besar\nBpk. Putra & Ibu Uswa\nAtas kehadiran dan doa restunya kami ucapkan terima kasih'
     },
-    galleries: DEFAULT_BABY_PHOTOS.map(url => ({ photo_url: url })),
+    galleries: isSample ? DEFAULT_BABY_PHOTOS.map(url => ({ photo_url: url })) : [],
     gift_title: cachedGiftFallback?.title || 'Hadiah & Amplop Digital',
     gift_message: cachedGiftFallback?.message || 'Bagi keluarga dan sahabat yang ingin memberikan kado / hadiah untuk buah hati kami, dapat disalurkan melalui rekening di bawah ini.',
-    shipping_address: cachedGiftFallback?.shipping_address || 'Bekasi Utara',
-    gifts: [
-      { bank_name: 'BCA', account_number: '7820491823', account_name: 'Putra' }
-    ],
+    shipping_address: isSample ? (cachedGiftFallback?.shipping_address || 'Bekasi Utara') : (cachedGiftFallback?.shipping_address || ''),
+    gifts: isSample
+      ? [{ bank_name: 'BCA', account_number: '7820491823', account_name: 'Putra' }]
+      : [],
     music: cachedMusicFallback?.url ? cachedMusicFallback : { url: DEFAULT_MUSIC }
   };
 
@@ -455,7 +516,7 @@ export default function AqiqahBlessingTemplate({ data: customData, isPreview = f
             </div>
             <h3 className="aq-event-name">{sch.event_name}</h3>
             <div className="aq-event-detail">📅 {sch.event_date}</div>
-            <div className="aq-event-detail">⏰ Pukul {sch.start_time} - {sch.end_time}</div>
+            <div className="aq-event-detail">⏰ Pukul {sch.start_time}{sch.start_time && !/wib|wita|wit/i.test(sch.start_time) ? ' WIB' : ''} - {sch.end_time || 'Selesai'}</div>
             <p style={{ fontSize: '13px', color: '#666', marginTop: '8px' }}>📍 {sch.event_address}</p>
 
             {sch.google_map_link && (
@@ -579,9 +640,11 @@ export default function AqiqahBlessingTemplate({ data: customData, isPreview = f
       </section>
 
       {/* ── SECTION 5: HADIAH / AMPLOP DIGITAL ── */}
-      {(data.gifts?.length > 0 || data.gift_message || data.shipping_address) && (
+      {(data.gifts?.some(g => g?.bank_name?.trim()) || Boolean(data.shipping_address?.trim())) && (
         <section className="aq-section" style={{ background: 'var(--aq-bg)' }}>
-          <h2 className="aq-section-title">{data.gift_title || "Hadiah & Amplop Digital"}</h2>
+          <h2 className="aq-section-title">
+            {(data.gift_title || "Hadiah & Amplop Digital").replace(/\s*\(opsional\)\s*/gi, '').trim() || "Hadiah & Amplop Digital"}
+          </h2>
           {data.gift_message && (
             <p className="aq-section-sub" style={{ maxWidth: '520px', margin: '0 auto 1.5rem', lineHeight: 1.6, fontSize: '13.5px', color: 'var(--aq-muted)' }}>
               {data.gift_message}
@@ -593,6 +656,15 @@ export default function AqiqahBlessingTemplate({ data: customData, isPreview = f
               <div style={{ fontSize: '12px', fontWeight: '800', color: 'var(--aq-primary)', textTransform: 'uppercase', marginBottom: '4px' }}>{g.bank_name}</div>
               <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--aq-dark)', letterSpacing: '1px', margin: '4px 0' }}>{g.account_number}</div>
               <div style={{ fontSize: '13px', color: '#666' }}>a.n {g.account_name || g.account_holder}</div>
+              {g.account_number && (
+                <button
+                  type="button"
+                  className={`aq-btn-copy${copiedIdx === i ? ' copied' : ''}`}
+                  onClick={() => handleCopyAccount(g.account_number, i)}
+                >
+                  {copiedIdx === i ? '✓ Nomor Rekening Disalin' : '📋 Salin Nomor Rekening'}
+                </button>
+              )}
             </div>
           ) : null)}
 

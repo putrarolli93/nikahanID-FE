@@ -92,12 +92,14 @@ export default function GardenInvitationPage() {
       name: groom.full_name || "Mempelai Pria",
       fatherName: groom.father_name ? `Bpk. ${groom.father_name}` : "Bpk. Nama Ayah",
       motherName: groom.mother_name ? `Ibu ${groom.mother_name}` : "Ibu Nama Ibu",
+      instagram: groom.instagram_username || "",
     },
     bride: {
       photoUrl: getFullUrl(bride.photo_url),
       name: bride.full_name || "Mempelai Wanita",
       fatherName: bride.father_name ? `Bpk. ${bride.father_name}` : "Bpk. Nama Ayah",
       motherName: bride.mother_name ? `Ibu ${bride.mother_name}` : "Ibu Nama Ibu",
+      instagram: bride.instagram_username || "",
     },
     akad: {
       ...formatDate(scheduleAkad.event_date),

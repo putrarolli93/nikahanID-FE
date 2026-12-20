@@ -8,16 +8,20 @@ export default function EventSchedulePage() {
   const { user, token } = useAuth();
 
   const isAqiqah = templateSlug?.includes("aqiqah");
+  const isKhitan = templateSlug?.includes("khitan");
+  const isChildEvent = isAqiqah || isKhitan;
 
   const [form, setForm] = useState({
-    groomName: "", // For Aqiqah: Nama Lengkap Bayi
-    brideName: "", // For Aqiqah: Nama Panggilan Bayi
+    groomName: "", // For Aqiqah/Khitan: Nama Lengkap Bayi/Anak
+    brideName: "", // For Aqiqah/Khitan: Nama Panggilan Bayi/Anak
     slug: "",
     akadDate: "",
     akadTime: "",
+    akadEndTime: "",
     hasResepsi: false,
     resepsiDate: "",
     resepsiTime: "",
+    resepsiEndTime: "",
   });
 
   const [errors, setErrors] = useState({});
@@ -27,19 +31,23 @@ export default function EventSchedulePage() {
 
   // Load pending data if exists
   useEffect(() => {
-    const pendingKey = isAqiqah ? "pending_aqiqah_create" : "pending_wedding_create";
+    const pendingKey = isAqiqah
+      ? "pending_aqiqah_create"
+      : isKhitan
+        ? "pending_khitan_create"
+        : "pending_wedding_create";
     const pendingData = sessionStorage.getItem(pendingKey);
     if (pendingData) {
       try {
         const parsed = JSON.parse(pendingData);
         if (parsed.templateSlug === templateSlug && parsed.form) {
-          setForm(parsed.form);
+          setForm((prev) => ({ ...prev, ...parsed.form }));
         }
       } catch (err) {
         console.error("Error parsing pending data", err);
       }
     }
-  }, [templateSlug, isAqiqah]);
+  }, [templateSlug, isAqiqah, isKhitan]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -48,17 +56,18 @@ export default function EventSchedulePage() {
         ...prev,
         [name]: type === "checkbox" ? checked : value,
         ...(name === "hasResepsi" && !checked
-          ? { resepsiDate: "", resepsiTime: "" }
+          ? { resepsiDate: "", resepsiTime: "", resepsiEndTime: "" }
           : {}),
       };
       
       const slugify = (text) => text.toString().toLowerCase().trim().replace(/\s+/g, '-').replace(/[^\w\-]+/g, '').replace(/\-\-+/g, '-');
 
-      if (isAqiqah) {
+      if (isChildEvent) {
         if (name === "groomName" || name === "brideName") {
-          const babyName = name === "groomName" ? value : (prev.brideName || prev.groomName);
-          if (babyName) {
-            newForm.slug = `aqiqah-${slugify(babyName)}`;
+          const childName = name === "brideName" ? (value || prev.groomName) : (prev.brideName || value);
+          const prefix = isAqiqah ? "aqiqah" : "khitan";
+          if (childName) {
+            newForm.slug = `${prefix}-${slugify(childName)}`;
           } else {
             newForm.slug = "";
           }
@@ -120,12 +129,16 @@ export default function EventSchedulePage() {
 
   const validate = () => {
     const newErrors = {};
-    if (isAqiqah) {
-      if (!form.groomName.trim()) newErrors.groomName = "Nama lengkap bayi wajib diisi.";
+    if (isChildEvent) {
+      if (!form.groomName.trim()) {
+        newErrors.groomName = isAqiqah ? "Nama lengkap bayi wajib diisi." : "Nama lengkap anak wajib diisi.";
+      }
       if (!form.slug.trim()) newErrors.slug = "Link undangan wajib diisi.";
       if (slugStatus === "checking") newErrors.slug = "Sedang mengecek ketersediaan link...";
       if (slugStatus === "unavailable") newErrors.slug = "Link undangan sudah digunakan, silakan ganti.";
-      if (!form.akadDate) newErrors.akadDate = "Tanggal acara aqiqah wajib diisi.";
+      if (!form.akadDate) {
+        newErrors.akadDate = isAqiqah ? "Tanggal acara aqiqah wajib diisi." : "Tanggal acara khitanan wajib diisi.";
+      }
       if (!form.akadTime) newErrors.akadTime = "Jam acara wajib diisi.";
     } else {
       if (!form.groomName.trim()) newErrors.groomName = "Nama mempelai pria wajib diisi.";
@@ -150,7 +163,11 @@ export default function EventSchedulePage() {
       return;
     }
 
-    const pendingKey = isAqiqah ? "pending_aqiqah_create" : "pending_wedding_create";
+    const pendingKey = isAqiqah
+      ? "pending_aqiqah_create"
+      : isKhitan
+        ? "pending_khitan_create"
+        : "pending_wedding_create";
     sessionStorage.setItem(pendingKey, JSON.stringify({ templateSlug, form }));
 
     if (!user) {
@@ -170,7 +187,7 @@ export default function EventSchedulePage() {
         },
         body: JSON.stringify({
           templateSlug,
-          category: isAqiqah ? "aqiqah" : "wedding",
+          category: isAqiqah ? "aqiqah" : isKhitan ? "khitan" : "wedding",
           ...form
         })
       });
@@ -180,6 +197,26 @@ export default function EventSchedulePage() {
 
       if (response.ok && result.success) {
         sessionStorage.removeItem(pendingKey);
+        if (result.data?.slug) {
+          sessionStorage.setItem(
+            `draft_akad_${result.data.slug}`,
+            JSON.stringify({
+              event_date: form.akadDate,
+              start_time: form.akadTime,
+              end_time: form.akadEndTime,
+            })
+          );
+          if (!isChildEvent && form.hasResepsi) {
+            sessionStorage.setItem(
+              `draft_resepsi_${result.data.slug}`,
+              JSON.stringify({
+                event_date: form.resepsiDate,
+                start_time: form.resepsiTime,
+                end_time: form.resepsiEndTime,
+              })
+            );
+          }
+        }
         navigate(`/create-wizard/${result.data.slug}`);
       } else {
         alert(result.message || "Gagal membuat draf undangan");
@@ -233,33 +270,47 @@ export default function EventSchedulePage() {
         <div className="es-card">
           {/* Header */}
           <div className="es-header">
-            <div className="es-header-icon">{isAqiqah ? "👶" : "💍"}</div>
-            <h1 className="es-title">{isAqiqah ? "Detail Tasyakuran Aqiqah" : "Jadwal Acara Nikah"}</h1>
+            <div className="es-header-icon">{isAqiqah ? "👶" : isKhitan ? "👦" : "💍"}</div>
+            <h1 className="es-title">
+              {isAqiqah
+                ? "Detail Tasyakuran Aqiqah"
+                : isKhitan
+                  ? "Detail Tasyakuran Khitanan"
+                  : "Jadwal Acara Nikah"}
+            </h1>
             <p className="es-subtitle">
-              {isAqiqah 
-                ? "Masukkan detail nama bayi dan jadwal acara tasyakuran aqiqah." 
-                : "Masukkan detail nama dan jadwal acara pernikahanmu."}
+              {isAqiqah
+                ? "Masukkan detail nama bayi dan jadwal acara tasyakuran aqiqah."
+                : isKhitan
+                  ? "Masukkan detail nama anak dan jadwal acara tasyakuran khitanan."
+                  : "Masukkan detail nama dan jadwal acara pernikahanmu."}
             </p>
           </div>
 
           {/* ── NAMA / DETAIL PERTAMA ── */}
           <div className="es-section">
             <div className="es-section-label">
-              <span className="es-section-icon">{isAqiqah ? "👶" : "👰"}</span>
-              {isAqiqah ? "Informasi Buah Hati" : "Nama Mempelai"}
+              <span className="es-section-icon">{isAqiqah ? "👶" : isKhitan ? "👦" : "👰"}</span>
+              {isAqiqah ? "Informasi Buah Hati" : isKhitan ? "Informasi Anak" : "Nama Mempelai"}
             </div>
 
-            <div className="es-form-row">
+            <div className="es-form-row" style={isChildEvent ? { gridTemplateColumns: "1fr 1fr" } : undefined}>
               <div className="es-form-group">
                 <label className="es-label" htmlFor="groomName">
-                  {isAqiqah ? "Nama Lengkap Bayi" : "Mempelai Pria"}
+                  {isAqiqah ? "Nama Lengkap Bayi" : isKhitan ? "Nama Lengkap Anak" : "Mempelai Pria"}
                 </label>
                 <input
                   id="groomName"
                   name="groomName"
                   type="text"
                   className={`es-input${errors.groomName ? " es-input-error" : ""}`}
-                  placeholder={isAqiqah ? "cth. Muhammad Rayyan Al-Farisi" : "Nama lengkap / panggilan"}
+                  placeholder={
+                    isAqiqah
+                      ? "cth. Muhammad Rayyan Al-Farisi"
+                      : isKhitan
+                        ? "cth. Muhammad Haneen Al-Fatih"
+                        : "Nama lengkap / panggilan"
+                  }
                   value={form.groomName}
                   onChange={handleChange}
                   disabled={apiLoading}
@@ -269,7 +320,7 @@ export default function EventSchedulePage() {
                 )}
               </div>
 
-              {!isAqiqah && (
+              {!isChildEvent && (
                 <div className="es-and-sep">
                   <span>&amp;</span>
                 </div>
@@ -277,14 +328,14 @@ export default function EventSchedulePage() {
 
               <div className="es-form-group">
                 <label className="es-label" htmlFor="brideName">
-                  {isAqiqah ? "Nama Panggilan Bayi" : "Mempelai Wanita"}
+                  {isAqiqah ? "Nama Panggilan Bayi" : isKhitan ? "Nama Panggilan Anak" : "Mempelai Wanita"}
                 </label>
                 <input
                   id="brideName"
                   name="brideName"
                   type="text"
                   className={`es-input${errors.brideName ? " es-input-error" : ""}`}
-                  placeholder={isAqiqah ? "cth. Rayyan" : "Nama lengkap / panggilan"}
+                  placeholder={isAqiqah ? "cth. Rayyan" : isKhitan ? "cth. Haneen" : "Nama lengkap / panggilan"}
                   value={form.brideName}
                   onChange={handleChange}
                   disabled={apiLoading}
@@ -310,7 +361,7 @@ export default function EventSchedulePage() {
                     name="slug"
                     type="text"
                     className="es-slug-input"
-                    placeholder={isAqiqah ? "aqiqah-rayyan" : "nama-kamu-dan-pasangan"}
+                    placeholder={isAqiqah ? "aqiqah-rayyan" : isKhitan ? "khitan-haneen" : "nama-kamu-dan-pasangan"}
                     value={form.slug}
                     onChange={handleChange}
                     disabled={apiLoading}
@@ -336,15 +387,15 @@ export default function EventSchedulePage() {
           {/* ── JADWAL ACARA ── */}
           <div className="es-section">
             <div className="es-section-label">
-              <span className="es-section-icon">{isAqiqah ? "🕌" : "🕌"}</span>
-              {isAqiqah ? "Acara Tasyakuran & Aqiqah" : "Acara Akad Nikah"}
+              <span className="es-section-icon">🕌</span>
+              {isAqiqah ? "Acara Tasyakuran & Aqiqah" : isKhitan ? "Acara Tasyakuran Khitanan" : "Acara Akad Nikah"}
               <span className="es-badge-required">Wajib</span>
             </div>
 
             <div className="es-datetime-row">
               <div className="es-form-group es-flex-2">
                 <label className="es-label" htmlFor="akadDate">
-                  {isAqiqah ? "Tanggal Acara Aqiqah" : "Tanggal Akad"}
+                  {isAqiqah ? "Tanggal Acara Aqiqah" : isKhitan ? "Tanggal Acara Khitanan" : "Tanggal Akad"}
                 </label>
                 <input
                   id="akadDate"
@@ -380,13 +431,32 @@ export default function EventSchedulePage() {
                   <span className="es-error">{errors.akadTime}</span>
                 )}
               </div>
+
+              <div className="es-form-group es-flex-1">
+                <label className="es-label" htmlFor="akadEndTime">
+                  Jam Berakhir
+                </label>
+                <input
+                  id="akadEndTime"
+                  name="akadEndTime"
+                  type="time"
+                  className={`es-input${errors.akadEndTime ? " es-input-error" : ""}`}
+                  value={form.akadEndTime}
+                  onChange={handleChange}
+                  disabled={apiLoading}
+                />
+                <span className="es-field-hint">Kosongkan jika s/d selesai</span>
+                {errors.akadEndTime && (
+                  <span className="es-error">{errors.akadEndTime}</span>
+                )}
+              </div>
             </div>
           </div>
 
-          {!isAqiqah && <div className="es-divider" />}
+          {!isChildEvent && <div className="es-divider" />}
 
           {/* ── RESEPSI (WEDDING ONLY) ── */}
-          {!isAqiqah && (
+          {!isChildEvent && (
             <div className="es-section">
               <div className="es-resepsi-header">
                 <div className="es-section-label">
@@ -451,6 +521,25 @@ export default function EventSchedulePage() {
                       />
                       {errors.resepsiTime && (
                         <span className="es-error">{errors.resepsiTime}</span>
+                      )}
+                    </div>
+
+                    <div className="es-form-group es-flex-1">
+                      <label className="es-label" htmlFor="resepsiEndTime">
+                        Jam Berakhir
+                      </label>
+                      <input
+                        id="resepsiEndTime"
+                        name="resepsiEndTime"
+                        type="time"
+                        className={`es-input${errors.resepsiEndTime ? " es-input-error" : ""}`}
+                        value={form.resepsiEndTime}
+                        onChange={handleChange}
+                        disabled={apiLoading}
+                      />
+                      <span className="es-field-hint">Kosongkan jika s/d selesai</span>
+                      {errors.resepsiEndTime && (
+                        <span className="es-error">{errors.resepsiEndTime}</span>
                       )}
                     </div>
                   </div>

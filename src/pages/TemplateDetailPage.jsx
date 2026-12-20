@@ -5,6 +5,7 @@ import SEO from "../components/shared/SEO";
 const CAT_LABELS = {
   wedding:    "Pernikahan",
   aqiqah:     "Aqiqah",
+  khitan:     "Khitan",
   birthday:   "Ulang Tahun",
   tasyakuran: "Tasyakuran",
 };

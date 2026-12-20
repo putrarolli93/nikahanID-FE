@@ -36,7 +36,7 @@ export default function KhitanBlessingTemplate({ data: customData, isPreview = f
 
   useEffect(() => {
     if (customData) return;
-    if (!slug || slug === 'demo') return;
+    if (!slug || slug === 'demo' || slug === 'preview') return;
 
     fetch(`/api/invitations/${slug}`)
       .then(r => r.json())
@@ -103,15 +103,24 @@ export default function KhitanBlessingTemplate({ data: customData, isPreview = f
             })));
           }
 
-          const galleryPhotos = inv.moments?.length > 0 ? inv.moments : DEFAULT_KHITAN_PHOTOS.map(url => ({ photo_url: url }));
+          const galleryPhotos = Array.isArray(inv.moments)
+            ? inv.moments.filter(m => m?.photo_url)
+            : [];
 
           const giftObj = inv.gifts?.[0] || {};
           const giftTitle = giftObj.title || cachedGift?.title || "Hadiah & Amplop Digital";
           const giftMessage = giftObj.message || cachedGift?.message || "Bagi keluarga dan sahabat yang ingin memberikan kado / hadiah untuk ananda, dapat disalurkan melalui rekening di bawah ini.";
+          const shippingAddress = giftObj.shipping_address || cachedGift?.shipping_address || "";
 
           let bankList = [];
           if (giftObj.bank_accounts && giftObj.bank_accounts.length > 0) {
             bankList = giftObj.bank_accounts.map(b => ({
+              bank_name: b.bank_name,
+              account_number: b.account_number,
+              account_name: b.account_holder || b.account_name
+            }));
+          } else if (cachedGift?.bank_accounts && cachedGift.bank_accounts.length > 0) {
+            bankList = cachedGift.bank_accounts.map(b => ({
               bank_name: b.bank_name,
               account_number: b.account_number,
               account_name: b.account_holder || b.account_name
@@ -124,11 +133,16 @@ export default function KhitanBlessingTemplate({ data: customData, isPreview = f
             }));
           }
 
-          if (bankList.length === 0) {
+          if (bankList.length === 0 && !shippingAddress && (isPreview || slug === 'demo')) {
             bankList = [
               { bank_name: 'BCA', account_number: '7820491823', account_name: fatherName }
             ];
           }
+
+          const rawChildPhoto = groom.photo_url || "";
+          const childPhotoUrl = rawChildPhoto
+            ? (rawChildPhoto.startsWith('http') || rawChildPhoto.startsWith('/') ? rawChildPhoto : `/${rawChildPhoto}`)
+            : DEFAULT_CHILD_PHOTO;
 
           const formatted = {
             id: inv.id,
@@ -137,7 +151,7 @@ export default function KhitanBlessingTemplate({ data: customData, isPreview = f
               nickname: childNickname,
               father_name: fatherName,
               mother_name: motherName,
-              photo_url: groom.photo_url || DEFAULT_CHILD_PHOTO,
+              photo_url: childPhotoUrl,
             },
             schedules: formattedSchedules,
             hadith: inv.quotes?.[0] || {
@@ -154,6 +168,7 @@ export default function KhitanBlessingTemplate({ data: customData, isPreview = f
             galleries: galleryPhotos,
             gift_title: giftTitle,
             gift_message: giftMessage,
+            shipping_address: shippingAddress,
             gifts: bankList,
             music: inv.music
           };
@@ -187,6 +202,8 @@ export default function KhitanBlessingTemplate({ data: customData, isPreview = f
     }
   })();
 
+  const isSample = isPreview || !slug || slug === 'demo' || slug === 'preview';
+
   const data = customData || apiData || {
     id: 1,
     child: {
@@ -217,7 +234,7 @@ export default function KhitanBlessingTemplate({ data: customData, isPreview = f
     footer_quote: {
       content: 'Semoga menjadi anak yang soleh, berbakti kepada kedua orang tua, agama, bangsa dan negara. Aamiin.'
     },
-    galleries: DEFAULT_KHITAN_PHOTOS.map(url => ({ photo_url: url })),
+    galleries: isSample ? DEFAULT_KHITAN_PHOTOS.map(url => ({ photo_url: url })) : [],
     gift_title: 'Hadiah & Amplop Digital',
     gift_message: 'Bagi keluarga dan sahabat yang ingin memberikan kado / hadiah untuk ananda, dapat disalurkan melalui rekening di bawah ini.',
     gifts: [
@@ -280,7 +297,7 @@ export default function KhitanBlessingTemplate({ data: customData, isPreview = f
 
   return (
     <div className="khitan-container">
-      <audio ref={audioRef} src={musicUrl} loop />
+      <audio key={musicUrl} ref={audioRef} src={musicUrl} loop />
 
       {/* COVER MODAL */}
       <div className={`kh-cover-modal ${isOpen ? 'closed' : ''}`}>
@@ -298,7 +315,12 @@ export default function KhitanBlessingTemplate({ data: customData, isPreview = f
           <h1 className="kh-cover-title">{data?.child?.full_name || 'Muhammad Haneen'}</h1>
 
           <div className="kh-cover-photo-wrapper">
-            <img src={mainPhoto} alt="Foto Anak" className="kh-cover-photo" />
+            <img
+              src={mainPhoto}
+              alt="Foto Anak"
+              className="kh-cover-photo"
+              onError={(e) => { e.currentTarget.src = DEFAULT_CHILD_PHOTO; }}
+            />
           </div>
 
           <p className="kh-cover-sub">
@@ -338,7 +360,12 @@ export default function KhitanBlessingTemplate({ data: customData, isPreview = f
           </span>
 
           <div className="kh-hero-photo-wrapper">
-            <img src={mainPhoto} alt={data.child?.full_name} className="kh-hero-photo" />
+            <img
+              src={mainPhoto}
+              alt={data.child?.full_name}
+              className="kh-hero-photo"
+              onError={(e) => { e.currentTarget.src = DEFAULT_CHILD_PHOTO; }}
+            />
           </div>
 
           <h1 className="kh-hero-name">{data.child?.full_name}</h1>
@@ -432,7 +459,7 @@ export default function KhitanBlessingTemplate({ data: customData, isPreview = f
         )}
 
         {/* GIFTS */}
-        {data.gifts?.length > 0 && (
+        {(data.gifts?.length > 0 || data.shipping_address) && (
           <div className="kh-card" style={{ marginTop: '1.5rem' }}>
             <span className="kh-badge">🎁 Hadiah &amp; Amplop</span>
             <h3 style={{ fontFamily: 'var(--kh-font-heading)', fontSize: '1.3rem', marginBottom: '0.5rem' }}>
@@ -442,7 +469,7 @@ export default function KhitanBlessingTemplate({ data: customData, isPreview = f
               {data.gift_message}
             </p>
 
-            {data.gifts.map((g, i) => (
+            {data.gifts?.map((g, i) => (
               <div key={i} className="kh-gift-card">
                 <div style={{ fontWeight: 800, color: 'var(--kh-primary-dark)', fontSize: '0.9rem' }}>{g.bank_name}</div>
                 <div style={{ fontSize: '1.1rem', fontWeight: 700, margin: '4px 0', letterSpacing: '1px' }}>{g.account_number}</div>
@@ -458,6 +485,26 @@ export default function KhitanBlessingTemplate({ data: customData, isPreview = f
                 </button>
               </div>
             ))}
+
+            {data.shipping_address && (
+              <div className="kh-gift-card" style={{ marginTop: data.gifts?.length > 0 ? '0.85rem' : 0 }}>
+                <div style={{ fontWeight: 800, color: 'var(--kh-primary-dark)', fontSize: '0.9rem', marginBottom: '4px' }}>
+                  📦 Alamat Pengiriman Kado
+                </div>
+                <div style={{ fontSize: '0.85rem', color: 'var(--kh-dark)', lineHeight: '1.55', whiteSpace: 'pre-line' }}>
+                  {data.shipping_address}
+                </div>
+                <button
+                  className="kh-copy-btn"
+                  onClick={() => {
+                    navigator.clipboard.writeText(data.shipping_address);
+                    alert('Alamat pengiriman kado berhasil disalin!');
+                  }}
+                >
+                  📋 Salin Alamat
+                </button>
+              </div>
+            )}
           </div>
         )}
 

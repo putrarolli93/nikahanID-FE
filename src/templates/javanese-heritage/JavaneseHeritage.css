@@ -779,6 +779,27 @@
   line-height: 1.6;
 }
 
+.javanese-person-ig {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 88, 57, 0.35);
+  background: rgba(127, 88, 57, 0.1);
+  color: #7F5839;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.javanese-person-ig:hover {
+  background: rgba(127, 88, 57, 0.2);
+  transform: translateY(-1px);
+}
+
 .javanese-couple-and {
   font-family: 'Cormorant Garamond', serif;
   font-style: italic;

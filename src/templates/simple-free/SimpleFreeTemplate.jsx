@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import { formatInstagramHandle, getInstagramUrl } from '../../utils/instagram';
 import './SimpleFree.css';
 
 export default function SimpleFreeTemplate({ isPreview = false }) {
@@ -22,8 +23,8 @@ export default function SimpleFreeTemplate({ isPreview = false }) {
       // Mock data for preview
       setData({
         bride_groom: [
-          { type: 'groom', full_name: 'Ahmad Maulana', nickname: 'Ahmad', father_name: 'Budi', mother_name: 'Siti' },
-          { type: 'bride', full_name: 'Siti Aminah', nickname: 'Siti', father_name: 'Joko', mother_name: 'Rina' }
+          { type: 'groom', full_name: 'Ahmad Maulana', nickname: 'Ahmad', father_name: 'Budi', mother_name: 'Siti', instagram_username: 'ahmad.maulana' },
+          { type: 'bride', full_name: 'Siti Aminah', nickname: 'Siti', father_name: 'Joko', mother_name: 'Rina', instagram_username: 'siti.aminah' }
         ],
         schedules: [
           { event_name: 'Akad Nikah', event_date: '2026-12-01', start_time: '08:00', event_address: 'Masjid Agung' },
@@ -143,6 +144,21 @@ export default function SimpleFreeTemplate({ isPreview = false }) {
               <img src={groom.photo_url ? `${groom.photo_url}` : 'https://ui-avatars.com/api/?name=' + (groom.nickname || 'G') + '&background=2c3e50&color=fff&size=200'} alt="Groom" />
               <div className="sf-person-name">{groom.full_name}</div>
               <div className="sf-person-parents">Putra dari Bpk. {groom.father_name} & Ibu {groom.mother_name}</div>
+              {formatInstagramHandle(groom.instagram_username) && (
+                <a
+                  href={getInstagramUrl(groom.instagram_username)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sf-person-ig"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                  </svg>
+                  <span>@{formatInstagramHandle(groom.instagram_username)}</span>
+                </a>
+              )}
             </div>
             <div className="sf-person">
               <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: '3rem', margin: '2rem 0', color: '#ccc' }}>&</h1>
@@ -151,6 +167,21 @@ export default function SimpleFreeTemplate({ isPreview = false }) {
               <img src={bride.photo_url ? `${bride.photo_url}` : 'https://ui-avatars.com/api/?name=' + (bride.nickname || 'B') + '&background=e74c3c&color=fff&size=200'} alt="Bride" />
               <div className="sf-person-name">{bride.full_name}</div>
               <div className="sf-person-parents">Putri dari Bpk. {bride.father_name} & Ibu {bride.mother_name}</div>
+              {formatInstagramHandle(bride.instagram_username) && (
+                <a
+                  href={getInstagramUrl(bride.instagram_username)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sf-person-ig"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                  </svg>
+                  <span>@{formatInstagramHandle(bride.instagram_username)}</span>
+                </a>
+              )}
             </div>
           </div>
         </section>

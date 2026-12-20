@@ -67,48 +67,48 @@ export default function HomePage() {
 
   // ── BENTO FEATURES DATA ─────────────────────────────────────────────
   const bentoFeatures = [
-    { 
-      icon: "ti-palette",        
-      title: "Desain Minimalis & 100+ Template Aesthetic",      
+    {
+      icon: "ti-palette",
+      title: "Desain Minimalis & 100+ Template Aesthetic",
       desc: "Koleksi desain modern bernuansa romantis & elegan yang bebas kamu kustomisasi dalam hitungan detik.",
       tag: "Top Choice",
-      large: true
+      large: false
     },
-    { 
-      icon: "ti-message-circle-2",  
-      title: "RSVP & Buku Tamu Realtime",          
+    {
+      icon: "ti-message-circle-2",
+      title: "RSVP & Buku Tamu Realtime",
       desc: "Konfirmasi kehadiran tamu & ucapan selamat tersimpan otomatis secara rapi.",
       tag: "Auto Sync",
-      large: false 
+      large: false
     },
-    { 
-      icon: "ti-map-2",         
-      title: "Google Maps Navigasi",   
+    {
+      icon: "ti-map-2",
+      title: "Google Maps Navigasi",
       desc: "Petunjuk rute akurat agar tamu tidak tersesat menuju lokasi acaramu.",
       tag: "Interactive",
-      large: false 
+      large: false
     },
-    { 
-      icon: "ti-music-heart",           
-      title: "Musik Latar & Galeri Foto HD",                
+    {
+      icon: "ti-music-heart",
+      title: "Musik Latar & Galeri Foto HD",
       desc: "Alunan musik romantis pilihan dipadu galeri momen indah resolusi tinggi.",
       tag: "Premium Experience",
-      large: true 
+      large: true
     },
-    { 
-      icon: "ti-brand-whatsapp",           
-      title: "Personalisasi Tamu & Share WA",         
+    {
+      icon: "ti-brand-whatsapp",
+      title: "Personalisasi Tamu & Share WA",
       desc: "Kirim undangan ke ribuan nama tamu berbeda dengan format pesan WhatsApp siap pakai.",
       tag: "1-Click Share",
-      large: false 
+      large: true
     },
   ];
 
   const steps = [
-    { n: "01", title: "Daftar Akun",    desc: "Buat akun gratis dalam hitungan detik tanpa kartu kredit." },
+    { n: "01", title: "Daftar Akun", desc: "Buat akun gratis dalam hitungan detik tanpa kartu kredit." },
     { n: "02", title: "Pilih Template", desc: "Pilih template aesthetic yang cocok dengan tema impianmu." },
     { n: "03", title: "Isi Data Acara", desc: "Masukkan detail pasangan, jadwal, lokasi, & galeri foto." },
-    { n: "04", title: "Bagikan!",       desc: "Aktifkan dan sebar link undangan ke seluruh keluarga & kerabat." },
+    { n: "04", title: "Bagikan!", desc: "Aktifkan dan sebar link undangan ke seluruh keluarga & kerabat." },
   ];
 
   const pricingPlans = [
@@ -159,15 +159,15 @@ export default function HomePage() {
         { text: "Moderasi Ucapan & Analytics Tamu", active: true },
       ],
       cta: "Hubungi Kami",
-      waLink: "https://wa.me/6282114467118?text=Halo%20min%2C%20saya%20tertarik%20dengan%20paket%20Platinum%20datangya.site",
+      waLink: "https://wa.me/6283831676873?text=Halo%20min%2C%20saya%20tertarik%20dengan%20paket%20Platinum%20datangya.site",
     },
   ];
 
   const testimonials = [
-    { initials: "NA", name: "Nur Astuti",    event: "Pernikahan · Surabaya", text: "Ga nyesel order undangan wed disini, semua sesuai request dan memuaskan hasilnyaaaa. Recommended banget!" },
-    { initials: "RN", name: "Rita Noor",     event: "Aqiqah · Bandung",     text: "Suka banget undangannya, rapi enak dilihat, fiturnya lengkap. Recommended banget deh buat semua orang!" },
+    { initials: "NA", name: "Nur Astuti", event: "Pernikahan · Surabaya", text: "Ga nyesel order undangan wed disini, semua sesuai request dan memuaskan hasilnyaaaa. Recommended banget!" },
+    { initials: "RN", name: "Rita Noor", event: "Aqiqah · Bandung", text: "Suka banget undangannya, rapi enak dilihat, fiturnya lengkap. Recommended banget deh buat semua orang!" },
     { initials: "HM", name: "Hasnawati M.", event: "Ulang Tahun · Jakarta", text: "Undangan cantik dan elegan! Nanti bikin undangan ulang tahun kaya gini lagi yaa mimin. Mantap abis!" },
-    { initials: "DS", name: "Dika Santoso",  event: "Tasyakuran · Bekasi",  text: "Nyesal baru tau web ini. Next, semoga bisa beli paket Pro lagi buat acara lainnya. Harganya worth it banget!" },
+    { initials: "DS", name: "Dika Santoso", event: "Tasyakuran · Bekasi", text: "Nyesal baru tau web ini. Next, semoga bisa beli paket Pro lagi buat acara lainnya. Harganya worth it banget!" },
   ];
 
   const SkeletonCard = () => (
@@ -182,7 +182,7 @@ export default function HomePage() {
 
   return (
     <div className="page-enter">
-      <SEO 
+      <SEO
         title="Buat Undangan Digital Elegan & Modern"
         description="Datangya.site - Platform pembuatan undangan digital elegan, praktis, & modern. Pilihan template gratis dan premium terlengkap dengan RSVP & Musik."
         keywords="undangan pernikahan digital, buat undangan online, website pernikahan, template undangan digital, nikahan id, datangya site"
@@ -214,7 +214,7 @@ export default function HomePage() {
           </h1>
 
           <p>
-            Hadirkan kesan istimewa bagi tamu undanganmu dengan desain romantis yang lembut, 
+            Hadirkan kesan istimewa bagi tamu undanganmu dengan desain romantis yang lembut,
             alunan musik pilihan, fitur RSVP instant, dan kemudahan berbagi ke WhatsApp.
           </p>
 
@@ -246,8 +246,8 @@ export default function HomePage() {
           <div className="hero-stats">
             {[
               ["50.000+", "Undangan Dibuat"],
-              ["100+",    "Template Aesthetic"],
-              ["4.9 ⭐",  "Rating Kepuasan"],
+              ["100+", "Template Aesthetic"],
+              ["4.9 ⭐", "Rating Kepuasan"],
             ].map(([n, l]) => (
               <div className="stat-item" key={l}>
                 <div className="stat-num">{n}</div>
@@ -372,13 +372,13 @@ export default function HomePage() {
             >
               {plan.popular && <div className="popular-badge">Paling Populer</div>}
               {plan.platinum && <div className="platinum-badge">✦ Terlengkap</div>}
-              
+
               <div>
                 <div className="price-name">{plan.name}</div>
                 {plan.prefix && <div style={{ fontSize: '0.9rem', color: 'var(--muted)', marginTop: '0.25rem' }}>{plan.prefix}</div>}
                 <div className="price-amount">{plan.amount}</div>
                 <div className="price-period">{plan.period}</div>
-                
+
                 <ul className="price-features">
                   {plan.features.map((f) => (
                     <li key={f.text} className={f.active ? "" : "no"}>

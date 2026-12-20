@@ -147,6 +147,27 @@
   color: #7f8c8d;
 }
 
+.sf-person-ig {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(44, 62, 80, 0.22);
+  background: rgba(44, 62, 80, 0.06);
+  color: #2c3e50;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.sf-person-ig:hover {
+  background: rgba(44, 62, 80, 0.14);
+  transform: translateY(-1px);
+}
+
 .sf-event-card {
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(255,255,255,0.5);

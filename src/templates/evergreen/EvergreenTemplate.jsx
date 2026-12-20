@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { compressImage } from '../../utils/selfieCompressor';
+import { formatInstagramHandle, getInstagramUrl } from '../../utils/instagram';
 import './Evergreen.css';
 
 // Flower assets - anthurium PNG with transparent background
@@ -17,8 +18,8 @@ import gallery4 from '../amore/photos/gallery_4.jpg';
 
 const MOCK_DATA = {
   bride_groom: [
-    { type: 'groom', full_name: 'Ahmad Maulana Putra', nickname: 'Ahmad', father_name: 'Budi Santoso', mother_name: 'Sri Wahyuni', photo_url: bride1 },
-    { type: 'bride', full_name: 'Siti Aminah Rahayu', nickname: 'Siti', father_name: 'Joko Purnomo', mother_name: 'Rina Astuti', photo_url: bride2 },
+    { type: 'groom', full_name: 'Ahmad Maulana Putra', nickname: 'Ahmad', father_name: 'Budi Santoso', mother_name: 'Sri Wahyuni', instagram_username: 'ahmad.maulana', photo_url: bride1 },
+    { type: 'bride', full_name: 'Siti Aminah Rahayu', nickname: 'Siti', father_name: 'Joko Purnomo', mother_name: 'Rina Astuti', instagram_username: 'siti.aminah', photo_url: bride2 },
   ],
   schedules: [
     { event_name: 'Akad Nikah', event_date: '2026-12-20', start_time: '08:00', end_time: '10:00', event_address: 'Masjid Agung Al-Azhar, Jl. Sisingamangaraja, Jakarta', google_map_link: 'https://maps.google.com/?q=Monumen+Nasional+Jakarta' },
@@ -40,6 +41,29 @@ const MOCK_DATA = {
   },
   galleries: [
     { photo_url: gallery1 }, { photo_url: gallery2 }, { photo_url: gallery3 }, { photo_url: gallery4 }
+  ],
+  love_stories: [
+    {
+      id: 1,
+      title: 'Pertama Kali Bertemu',
+      story_date: '14 Februari 2022',
+      description: 'Pertemuan sederhana yang tak pernah kami duga menjadi awal dari kisah panjang penuh kehangatan dan tawa.',
+      photo_url: gallery1
+    },
+    {
+      id: 2,
+      title: 'Momen Lamaran',
+      story_date: '25 Desember 2025',
+      description: 'Dengan restu kedua keluarga besar, kami memantapkan hati untuk melangkah bersama menuju jenjang pernikahan.',
+      photo_url: gallery2
+    },
+    {
+      id: 3,
+      title: 'Hari Bahagia',
+      story_date: '20 Desember 2026',
+      description: 'Hari bersejarah di mana kami mengikat janji suci untuk saling menjaga dan menyayangi selamanya.',
+      photo_url: gallery3
+    }
   ],
   comments: [
     { guest_name: 'Budi Santoso', will_attend: 1, message: 'Selamat menempuh hidup baru! Semoga menjadi keluarga yang sakinah mawaddah warahmah.' },
@@ -442,6 +466,7 @@ export default function EvergreenTemplate({ isPreview = false }) {
     content: "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kami."
   };
   const galleries = data.moments || data.galleries || [];
+  const loveStories = data.love_stories || [];
   const comments = data.comments || [];
   const hasSentSelfie = selfieSubmittedLocal || comments.some(c => c.guest_name === guestName && c.photo_selfie_url);
 
@@ -606,6 +631,21 @@ export default function EvergreenTemplate({ isPreview = false }) {
                 <div className="evergreen-person-parents">
                   Putra dari Bpk. {groom.father_name}<br />& Ibu {groom.mother_name}
                 </div>
+                {formatInstagramHandle(groom.instagram_username) && (
+                  <a
+                    href={getInstagramUrl(groom.instagram_username)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="evergreen-person-ig"
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                    </svg>
+                    <span>@{formatInstagramHandle(groom.instagram_username)}</span>
+                  </a>
+                )}
               </div>
               <div className="evergreen-couple-and">&</div>
               <div className="evergreen-person">
@@ -615,6 +655,21 @@ export default function EvergreenTemplate({ isPreview = false }) {
                 <div className="evergreen-person-parents">
                   Putri dari Bpk. {bride.father_name}<br />& Ibu {bride.mother_name}
                 </div>
+                {formatInstagramHandle(bride.instagram_username) && (
+                  <a
+                    href={getInstagramUrl(bride.instagram_username)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="evergreen-person-ig"
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                    </svg>
+                    <span>@{formatInstagramHandle(bride.instagram_username)}</span>
+                  </a>
+                )}
               </div>
             </div>
           </section>
@@ -696,6 +751,48 @@ export default function EvergreenTemplate({ isPreview = false }) {
               </div>
             )}
           </section>
+
+          {/* ── LOVE STORY ── */}
+          {loveStories.length > 0 && (
+            <section className="evergreen-section section-story evergreen-reveal">
+              <LeafCorner src={LEAF_1} position="tl" />
+              <LeafCorner src={LEAF_2} position="br" />
+
+              <div className="evergreen-section-label">Kisah Kami</div>
+              <h2 className="evergreen-section-title">Perjalanan Cinta</h2>
+              <div className="evergreen-divider" />
+
+              <div className="evergreen-story-timeline">
+                {loveStories.map((story, idx) => (
+                  <div key={story.id || idx} className="evergreen-story-item">
+                    <div className="evergreen-story-dot" />
+                    <div className="evergreen-story-card">
+                      {story.story_date && (
+                        <div className="evergreen-story-date">{story.story_date}</div>
+                      )}
+                      <h3 className="evergreen-story-title">{story.title}</h3>
+                      {story.photo_url && (
+                        <div
+                          className="evergreen-story-photo-wrap"
+                          onClick={() => setActivePhoto(story.photo_url)}
+                        >
+                          <img
+                            src={story.photo_url}
+                            alt={story.title}
+                            className="evergreen-story-photo"
+                            loading="lazy"
+                          />
+                        </div>
+                      )}
+                      {story.description && (
+                        <p className="evergreen-story-desc">{story.description}</p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* ── GALLERY ── */}
           {galleries.length > 0 && (

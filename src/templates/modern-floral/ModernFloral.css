@@ -210,6 +210,27 @@ h1, h2, h3, .serif-text {
   box-shadow: 0 8px 20px rgba(212, 163, 115, 0.2);
 }
 
+.floral-person-ig {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 163, 115, 0.45);
+  background: rgba(212, 163, 115, 0.12);
+  color: var(--floral-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.floral-person-ig:hover {
+  background: rgba(212, 163, 115, 0.24);
+  transform: translateY(-1px);
+}
+
 /* Gallery Grid */
 .floral-gallery {
   display: grid;

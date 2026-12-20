@@ -492,6 +492,27 @@
   color: #2d3830;
 }
 
+.garden__person-ig {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 160, 140, 0.45);
+  background: rgba(127, 160, 140, 0.14);
+  color: #3f5c4a;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.garden__person-ig:hover {
+  background: rgba(127, 160, 140, 0.28);
+  transform: translateY(-1px);
+}
+
 /* ─── WAKTU & TEMPAT ─── */
 .garden__events-grid {
   display: grid;

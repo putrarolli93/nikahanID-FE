@@ -11,6 +11,20 @@
   text-align: center;
 }
 
+/* Romantic Background Image Layer */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url('/images/hero_romantic.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 0;
+}
+
 /* Subtle Mesh Grid Pattern Overlay */
 .hero::after {
   content: "";
@@ -85,7 +99,12 @@
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: 0;
+  padding: 0.06em 0.22em 0.16em 0.08em;
+  margin: -0.06em -0.14em -0.14em -0.08em;
   background: linear-gradient(135deg, #c87a63, #d98c76);
+  background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
@@ -282,12 +301,13 @@
 }
 .bento-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 1.75rem;
   max-width: 1140px;
   margin: 0 auto;
 }
 .bento-card {
+  grid-column: span 2;
   background: #faf6f4;
   border: 1px solid rgba(184, 115, 92, 0.14);
   border-radius: var(--radius-md);
@@ -306,7 +326,7 @@
   box-shadow: 0 20px 40px rgba(184, 115, 92, 0.1);
 }
 .bento-card.large {
-  grid-column: span 2;
+  grid-column: span 3;
   background: linear-gradient(135deg, #fdf4f0 0%, #ffffff 100%);
 }
 .bento-header {
@@ -350,6 +370,7 @@
   .bento-grid {
     grid-template-columns: 1fr;
   }
+  .bento-card,
   .bento-card.large {
     grid-column: span 1;
   }
@@ -1202,11 +1223,22 @@
 }
 .es-datetime-row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1.4fr 1fr 1fr;
   gap: 1rem;
+  align-items: start;
+}
+.es-time-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+.es-field-hint {
+  font-size: 11px;
+  color: var(--muted);
 }
 .es-flex-2 { flex: 2; }
-.es-flex-1 { flex: 1; min-width: 130px; }
+.es-flex-1 { flex: 1; min-width: 120px; }
 
 .es-and-sep {
   display: flex;
@@ -1358,6 +1390,7 @@
   .es-form-row { grid-template-columns: 1fr; }
   .es-and-sep { padding-top: 0; }
   .es-datetime-row { grid-template-columns: 1fr; }
+  .es-time-row { grid-template-columns: 1fr; }
   .es-progress-wrap { padding: 1rem; }
   .es-actions {
     flex-direction: column-reverse;
@@ -1588,6 +1621,8 @@
 .detail-item {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
   margin-bottom: 0.75rem;
 }
 .detail-item:last-child { margin-bottom: 0; }
@@ -1601,6 +1636,7 @@
   color: var(--dark);
   font-weight: 600;
   font-size: 0.9rem;
+  text-align: right;
 }
 
 .card-actions {

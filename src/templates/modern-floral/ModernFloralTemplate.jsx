@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import { formatInstagramHandle, getInstagramUrl } from '../../utils/instagram';
 import './ModernFloral.css';
 
 // Import local photos
@@ -69,8 +70,8 @@ export default function ModernFloralTemplate({ isPreview = false }) {
     if (isPreview) {
       setData({
         bride_groom: [
-          { type: 'groom', full_name: 'Muhammad Rizky', nickname: 'Rizky', father_name: 'Bpk. Ahmad', mother_name: 'Ibu Siti' },
-          { type: 'bride', full_name: 'Aisyah Putri', nickname: 'Aisyah', father_name: 'Bpk. Budi', mother_name: 'Ibu Ratna' }
+          { type: 'groom', full_name: 'Muhammad Rizky', nickname: 'Rizky', father_name: 'Bpk. Ahmad', mother_name: 'Ibu Siti', instagram_username: 'muhammad.rizky' },
+          { type: 'bride', full_name: 'Aisyah Putri', nickname: 'Aisyah', father_name: 'Bpk. Budi', mother_name: 'Ibu Ratna', instagram_username: 'aisyah.putri' }
         ],
         schedules: [
           { name: 'Akad Nikah', date: '2025-08-15', time_start: '08:00', time_end: '10:00', location: 'Masjid Agung', address: 'Jl. Merdeka No. 1, Jakarta', google_map_link: 'https://maps.google.com/?q=Monas' },
@@ -387,6 +388,21 @@ export default function ModernFloralTemplate({ isPreview = false }) {
               </div>
               <h3 className="serif-text" style={{fontSize: '2rem', margin: '0 0 0.5rem', color: 'var(--floral-primary)'}}>{groom.full_name}</h3>
               <p>Putra dari Bapak {groom.father_name} & Ibu {groom.mother_name}</p>
+              {formatInstagramHandle(groom.instagram_username) && (
+                <a
+                  href={getInstagramUrl(groom.instagram_username)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="floral-person-ig"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                  </svg>
+                  <span>@{formatInstagramHandle(groom.instagram_username)}</span>
+                </a>
+              )}
             </div>
 
             <h1 className="serif-text fade-up floral-ampersand" style={{fontSize: '3rem', color: 'var(--floral-primary)', margin: '0'}}>&</h1>
@@ -397,6 +413,21 @@ export default function ModernFloralTemplate({ isPreview = false }) {
               </div>
               <h3 className="serif-text" style={{fontSize: '2rem', margin: '0 0 0.5rem', color: 'var(--floral-primary)'}}>{bride.full_name}</h3>
               <p>Putri dari Bapak {bride.father_name} & Ibu {bride.mother_name}</p>
+              {formatInstagramHandle(bride.instagram_username) && (
+                <a
+                  href={getInstagramUrl(bride.instagram_username)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="floral-person-ig"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                  </svg>
+                  <span>@{formatInstagramHandle(bride.instagram_username)}</span>
+                </a>
+              )}
             </div>
           </div>
         </div>

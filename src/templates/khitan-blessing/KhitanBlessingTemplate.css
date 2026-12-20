@@ -451,7 +451,8 @@
   line-height: 2.2;
   color: var(--kh-dark);
   margin-bottom: 0.75rem;
-  direction: rtl;
+  white-space: pre-line;
+  unicode-bidi: plaintext;
 }
 
 .kh-hadits-text {
