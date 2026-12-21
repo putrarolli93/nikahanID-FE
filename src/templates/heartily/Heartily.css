@@ -458,6 +458,11 @@
   z-index: 4;
 }
 
+.heartily-template .section-story {
+  background: #fff9fa;
+  z-index: 3;
+}
+
 .section-gallery {
   background: #fff5f7;
   z-index: 3;
@@ -741,6 +746,105 @@
 .heartily-maps-btn:hover {
   background: #c47a8a;
   color: #fff;
+}
+
+/* ─── LOVE STORY TIMELINE ─── */
+.heartily-story-timeline {
+  position: relative;
+  max-width: 340px;
+  margin: 28px auto 0;
+  padding-left: 24px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.heartily-story-timeline::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: linear-gradient(to bottom, rgba(196, 122, 138, 0.25), #c47a8a, rgba(196, 122, 138, 0.25));
+}
+
+.heartily-story-item {
+  position: relative;
+}
+
+.heartily-story-dot {
+  position: absolute;
+  left: -23px;
+  top: 18px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #e27c95;
+  border: 3px solid #fff9fa;
+  box-shadow: 0 0 0 1.5px #c47a8a;
+}
+
+.heartily-story-card {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(196, 122, 138, 0.22);
+  border-radius: 18px;
+  padding: 18px 16px;
+  box-shadow: 0 6px 20px rgba(180, 80, 110, 0.08);
+}
+
+.heartily-story-date {
+  display: inline-block;
+  font-family: 'Jost', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: linear-gradient(135deg, #e27c95, #c47a8a);
+  padding: 3px 12px;
+  border-radius: 50px;
+  margin-bottom: 10px;
+}
+
+.heartily-story-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #7a3050;
+  margin: 0 0 10px;
+  line-height: 1.25;
+}
+
+.heartily-story-photo-wrap {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  border: 1px solid rgba(196, 122, 138, 0.18);
+  cursor: zoom-in;
+}
+
+.heartily-story-photo {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.heartily-story-photo-wrap:hover .heartily-story-photo {
+  transform: scale(1.04);
+}
+
+.heartily-story-desc {
+  font-size: 0.82rem;
+  color: #7d4a5a;
+  line-height: 1.65;
+  margin: 0;
+  white-space: pre-line;
 }
 
 /* ─── GALLERY ─── */

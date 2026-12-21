@@ -45,6 +45,26 @@ const MOCK_DATA = {
   galleries: [
     { photo_url: gallery1 }, { photo_url: gallery2 }, { photo_url: gallery3 }, { photo_url: gallery4 }, { photo_url: gallery1 }
   ],
+  love_stories: [
+    {
+      title: 'Pertemuan Pertama',
+      story_date: '2022',
+      description: 'Berawal dari pertemuan sederhana di Yogyakarta yang menumbuhkan percakapan hangat dan rasa nyaman di antara kami berdua.',
+      photo_url: gallery1
+    },
+    {
+      title: 'Lamaran',
+      story_date: '2025',
+      description: 'Dengan restu kedua orang tua dan keluarga besar, kami memantapkan niat untuk melangkah ke jenjang yang lebih serius.',
+      photo_url: gallery2
+    },
+    {
+      title: 'Menuju Hari Bahagia',
+      story_date: '2026',
+      description: 'InsyaAllah kami akan mengikat janji suci pernikahan untuk memulai babak baru kehidupan bersama selamanya.',
+      photo_url: gallery3
+    }
+  ],
   comments: [
     { guest_name: 'Ki Hajar Dewantara', will_attend: 1, message: 'Selamat menempuh hidup baru! Semoga dilimpahi kebahagiaan dan keberkahan selalu.' },
     { guest_name: 'Rara Mendut', will_attend: 1, message: 'Selamat ya Sekar & Ahmad! Semoga sakinah mawaddah warahmah selamanya.' },
@@ -470,6 +490,7 @@ export default function JavaneseHeritageTemplate({ isPreview = false }) {
     content: "Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri rangkaian acara pernikahan kami."
   };
   const galleries = data.moments || data.galleries || [];
+  const loveStories = Array.isArray(data.love_stories) ? data.love_stories : [];
   const comments = data.comments || [];
   const hasSentSelfie = selfieSubmittedLocal || comments.some(c => c.guest_name === guestName && c.photo_selfie_url);
 
@@ -524,6 +545,23 @@ export default function JavaneseHeritageTemplate({ isPreview = false }) {
   const formatDate = (dateStr) => {
     if (!dateStr) return '';
     return new Date(dateStr).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  };
+
+  const formatStoryDate = (dateStr) => {
+    if (!dateStr) return '';
+    if (/^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
+      const parsed = new Date(dateStr);
+      if (!Number.isNaN(parsed.getTime())) {
+        return parsed.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      }
+    }
+    return dateStr;
+  };
+
+  const resolvePhotoUrl = (url) => {
+    if (!url || typeof url !== 'string') return '';
+    if (url.startsWith('http') || url.startsWith('/') || url.startsWith('data:')) return url;
+    return `/${url}`;
   };
 
   return (
@@ -787,6 +825,55 @@ export default function JavaneseHeritageTemplate({ isPreview = false }) {
               <img src={AWAN_BAWAH} className="divider-cloud-base" alt="" />
             </div>
           </section>
+
+          {/* ── LOVE STORY ── */}
+          {loveStories.length > 0 && (
+            <section className="javanese-section section-story javanese-reveal">
+              <img src={GUNUNGAN} alt="" className="javanese-gallery-gunungan-decor" />
+              <div className="javanese-section-label">Kisah Kami</div>
+              <h2 className="javanese-section-title">Perjalanan Cinta</h2>
+              <div className="javanese-divider" />
+
+              <div className="javanese-story-timeline">
+                {loveStories.map((story, i) => {
+                  const storyPhoto = resolvePhotoUrl(story.photo_url);
+                  return (
+                    <div key={story.id || i} className="javanese-story-item">
+                      <div className="javanese-story-dot" />
+                      <div className="javanese-story-card">
+                        {story.story_date && (
+                          <div className="javanese-story-date">{formatStoryDate(story.story_date)}</div>
+                        )}
+                        {story.title && (
+                          <h3 className="javanese-story-title">{story.title}</h3>
+                        )}
+                        {storyPhoto && (
+                          <div
+                            className="javanese-story-photo-wrap"
+                            onClick={() => setActivePhoto(storyPhoto)}
+                          >
+                            <img
+                              src={storyPhoto}
+                              alt={story.title || `Kisah ${i + 1}`}
+                              className="javanese-story-photo"
+                              loading="lazy"
+                            />
+                          </div>
+                        )}
+                        {story.description && (
+                          <p className="javanese-story-desc">{story.description}</p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="javanese-cloud-wayang-divider">
+                <img src={AWAN_BAWAH} className="divider-cloud-base" alt="" />
+              </div>
+            </section>
+          )}
 
           {/* ── GALLERY ── */}
           {galleries.length > 0 && (

@@ -42,6 +42,26 @@ const MOCK_DATA = {
   galleries: [
     { photo_url: gallery1 }, { photo_url: gallery2 }, { photo_url: gallery3 }, { photo_url: gallery4 }
   ],
+  love_stories: [
+    {
+      title: 'Pertemuan Pertama',
+      story_date: '2022',
+      description: 'Berawal dari pertemuan sederhana yang tak disangka, obrolan hangat di antara kami tumbuh menjadi awal cerita indah.',
+      photo_url: gallery1
+    },
+    {
+      title: 'Lamaran',
+      story_date: '2025',
+      description: 'Dengan restu kedua orang tua dan keluarga besar, kami memantapkan hati untuk melangkah ke jenjang yang lebih serius.',
+      photo_url: gallery2
+    },
+    {
+      title: 'Menuju Hari Bahagia',
+      story_date: '2026',
+      description: 'InsyaAllah kami akan mengikat janji suci pernikahan untuk memulai babak baru kehidupan bersama selamanya.',
+      photo_url: gallery3
+    }
+  ],
   comments: [
     { guest_name: 'Budi Santoso', will_attend: 1, message: 'Selamat menempuh hidup baru! Semoga menjadi keluarga yang sakinah mawaddah warahmah.' },
     { guest_name: 'Rina Astuti', will_attend: 1, message: 'Barakallahu lakuma wa baraka alaikuma.' },
@@ -444,6 +464,7 @@ export default function HeartilyTemplate({ isPreview = false }) {
     content: "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kami."
   };
   const galleries = data.moments || data.galleries || [];
+  const loveStories = Array.isArray(data.love_stories) ? data.love_stories : [];
   const comments = data.comments || [];
   const hasSentSelfie = selfieSubmittedLocal || comments.some(c => c.guest_name === guestName && c.photo_selfie_url);
 
@@ -499,6 +520,23 @@ export default function HeartilyTemplate({ isPreview = false }) {
   const formatDate = (dateStr) => {
     if (!dateStr) return '';
     return new Date(dateStr).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  };
+
+  const formatStoryDate = (dateStr) => {
+    if (!dateStr) return '';
+    if (/^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
+      const parsed = new Date(dateStr);
+      if (!Number.isNaN(parsed.getTime())) {
+        return parsed.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      }
+    }
+    return dateStr;
+  };
+
+  const resolvePhotoUrl = (url) => {
+    if (!url || typeof url !== 'string') return '';
+    if (url.startsWith('http') || url.startsWith('/') || url.startsWith('data:')) return url;
+    return `/${url}`;
   };
 
   return (
@@ -728,6 +766,53 @@ export default function HeartilyTemplate({ isPreview = false }) {
               </div>
             )}
           </section>
+
+          {/* ── LOVE STORY ── */}
+          {loveStories.length > 0 && (
+            <section className="heartily-section section-story heartily-reveal">
+              <FlowerCorner src={FLOWER_1} position="tr" />
+              <FlowerCorner src={FLOWER_2} position="bl" />
+
+              <div className="heartily-section-label">Kisah Kami</div>
+              <h2 className="heartily-section-title">Perjalanan Cinta</h2>
+              <div className="heartily-divider" />
+
+              <div className="heartily-story-timeline">
+                {loveStories.map((story, i) => {
+                  const storyPhoto = resolvePhotoUrl(story.photo_url);
+                  return (
+                    <div key={story.id || i} className="heartily-story-item">
+                      <div className="heartily-story-dot" />
+                      <div className="heartily-story-card">
+                        {story.story_date && (
+                          <div className="heartily-story-date">{formatStoryDate(story.story_date)}</div>
+                        )}
+                        {story.title && (
+                          <h3 className="heartily-story-title">{story.title}</h3>
+                        )}
+                        {storyPhoto && (
+                          <div
+                            className="heartily-story-photo-wrap"
+                            onClick={() => setActivePhoto(storyPhoto)}
+                          >
+                            <img
+                              src={storyPhoto}
+                              alt={story.title || `Kisah ${i + 1}`}
+                              className="heartily-story-photo"
+                              loading="lazy"
+                            />
+                          </div>
+                        )}
+                        {story.description && (
+                          <p className="heartily-story-desc">{story.description}</p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           {/* ── GALLERY ── */}
           {galleries.length > 0 && (
